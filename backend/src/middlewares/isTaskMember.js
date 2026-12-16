@@ -1,7 +1,12 @@
 import Task from '../models/Task.js';
+import mongoose from 'mongoose';
 
 const isTaskMember = async (req, res, next) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid task id' });
+    }
+
     const task = await Task.findById(req.params.id).populate({
       path: 'project',
       populate: { path: 'workspace' },

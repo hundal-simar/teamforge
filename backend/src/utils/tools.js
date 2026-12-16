@@ -24,7 +24,7 @@ export const searchTasksTool = {
     type: "object",
     properties: {
       query: { type: "string", description: "Keyword to search task titles for" },
-      status: { type: "string", enum: ["todo", "in_progress", "done"], description: "Filter by status, if mentioned" }
+      status: { type: "string", enum: ["todo", "in-progress", "done"], description: "Filter by status, if mentioned" }
     },
     required: ["query"]
   }

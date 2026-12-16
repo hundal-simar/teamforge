@@ -172,6 +172,11 @@ export async function getEmbedding(text) {
     })
   });
 
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Gemini API error ${response.status}: ${errorText}`);
+  }
+
   const data = await response.json();
   return data.embedding.values; 
 }

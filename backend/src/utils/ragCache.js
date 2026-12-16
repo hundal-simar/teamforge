@@ -14,16 +14,31 @@ function buildCacheKey(question) {
 export async function cachedRetrieveAndAnswer(question, retrieveAndAnswer) {
   const key = buildCacheKey(question);
   const start = Date.now();
+  let canWriteCache = Boolean(redis);
 
-  const cached = await redis.get(key);
-  if (cached) {
-    console.log(`[cache HIT] ${Date.now() - start}ms`);
-    return { ...JSON.parse(cached), cached: true };
+  if (redis) {
+    try {
+      const cached = await redis.get(key);
+      if (cached) {
+        console.log(`[cache HIT] ${Date.now() - start}ms`);
+        return { ...JSON.parse(cached), cached: true };
+      }
+    } catch (err) {
+      console.error('RAG cache read error:', err);
+      canWriteCache = false;
+    }
   }
 
   const result = await retrieveAndAnswer(question);
   console.log(`[cache MISS] ${Date.now() - start}ms`);
 
-  await redis.setEx(key, CACHE_TTL_SECONDS, JSON.stringify(result));
+  if (canWriteCache) {
+    try {
+      await redis.setEx(key, CACHE_TTL_SECONDS, JSON.stringify(result));
+    } catch (err) {
+      console.error('RAG cache write error:', err);
+    }
+  }
+
   return { ...result, cached: false };
 }

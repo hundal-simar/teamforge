@@ -1,4 +1,5 @@
 import Comment from '../models/Comment.js';
+import mongoose from 'mongoose';
 import { logActivity } from '../services/activityLogger.js';
 import { emitToProject } from '../config/socket.js';
 import { createNotification } from '../services/notificationService.js';
@@ -69,9 +70,16 @@ export const getComments = async (req, res) => {
 export const deleteComment = async (req, res) => {
   try {
     const { commentId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(commentId)) {
+      return res.status(400).json({ message: 'Invalid comment id' });
+    }
+
     const comment = await Comment.findById(commentId);
 
     if (!comment) return res.status(404).json({ message: 'Comment not found' });
+    if (comment.task.toString() !== req.task._id.toString()) {
+      return res.status(404).json({ message: 'Comment not found' });
+    }
 
     if (comment.author.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'You can only delete your own comments' });

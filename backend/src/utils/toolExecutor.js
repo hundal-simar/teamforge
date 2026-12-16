@@ -138,6 +138,12 @@ const toolRegistry = {
     if (!project) {
       return { success: false, error: "Project not found." };
     }
+    const workspaces = await getUserWorkspaces(userId);
+    const allowed = workspaces.some(w => w._id.equals(project.workspace));
+    if (!allowed) {
+      return { success: false, error: "You don't have access to that project." };
+    }
+
     return {
       success: true,
       columns: [...project.columns]

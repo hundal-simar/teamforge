@@ -1,4 +1,5 @@
 import express from "express";
+import mongoose from "mongoose";
 import Conversation from "../models/Conversation.js";
 import { askGemini, streamGemini, chatWithTools } from "../utils/geminiClient.js";
 import { chatRateLimit } from "../middlewares/chatRateLimit.js";
@@ -8,15 +9,19 @@ import protect from "../middlewares/protect.js";
 
 const router = express.Router();
 
+const hasText = (value) => typeof value === "string" && value.trim().length > 0;
+
 
 router.post("/", protect, chatRateLimit, async (req, res) => {
   try {
     const { message } = req.body;
+    if (!hasText(message)) {
+      return res.status(400).json({ error: "Message is required" });
+    }
+
     const userId = req.user._id; 
 
-    let conversation = req.params.conversationId
-      ? await Conversation.findById(req.params.conversationId)
-      : await Conversation.create({ userId, messages: [] });
+    const conversation = await Conversation.create({ userId, messages: [] });
 
     if (!conversation) {
       return res.status(404).json({ error: "Conversation not found" });
@@ -41,6 +46,9 @@ router.post("/", protect, chatRateLimit, async (req, res) => {
 
 router.post("/stream", protect, chatRateLimit, async (req, res) => {
   const { message } = req.body;
+  if (!hasText(message)) {
+    return res.status(400).json({ error: "Message is required" });
+  }
 
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
@@ -65,6 +73,10 @@ router.post("/stream", protect, chatRateLimit, async (req, res) => {
 router.post("/ask-docs", protect, chatRateLimit, async (req, res) => {
   try {
     const { question } = req.body;
+    if (!hasText(question)) {
+      return res.status(400).json({ error: "Question is required" });
+    }
+
     const result = await cachedRetrieveAndAnswer(question, retrieveAndAnswer);
     res.json(result);
   } catch (err) {
@@ -78,33 +90,34 @@ router.post("/ask-docs", protect, chatRateLimit, async (req, res) => {
 router.post("/assistant", protect, chatRateLimit, async (req, res) => {
   try {
     const { message, conversationId } = req.body;
+    if (!hasText(message)) {
+      return res.status(400).json({ error: "Message is required" });
+    }
+
     let conversation;
     if (conversationId) {
-       conversation =
-       await Conversation.findById(
-       conversationId
-    );
-  }
+      if (!mongoose.Types.ObjectId.isValid(conversationId)) {
+        return res.status(400).json({ error: "Invalid conversation ID" });
+      }
+      conversation = await Conversation.findOne({
+        _id: conversationId,
+        userId: req.user._id,
+      });
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+    } else {
+      conversation = await Conversation.create({
+        userId: req.user._id,
+        messages: [],
+      });
+    }
 
-    if (!conversation) {
-      conversation =
-      await Conversation.create({
-      userId: req.user._id,
-      messages: []
-    });
-  }
-
-  conversation.messages.push({
-     role: "user",
-     content: message
-  });
+    conversation.messages.push({ role: "user", content: message });
 
     const { reply, toolsUsed } = await chatWithTools(conversation.messages, req.user._id);
 
-    conversation.messages.push({
-      role: "model",
-      content: reply
-    });
+    conversation.messages.push({ role: "model", content: reply });
     await conversation.save();
 
     res.json({ reply, toolsUsed, conversationId: conversation._id });
@@ -117,11 +130,17 @@ router.post("/assistant", protect, chatRateLimit, async (req, res) => {
 router.post("/:conversationId", protect, chatRateLimit, async (req, res) => {
   try {
     const { message } = req.body;
-    const userId = req.user._id; 
+    if (!hasText(message)) {
+      return res.status(400).json({ error: "Message is required" });
+    }
 
-    let conversation = req.params.conversationId
-      ? await Conversation.findById(req.params.conversationId)
-      : await Conversation.create({ userId, messages: [] });
+    const userId = req.user._id; 
+    const { conversationId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(conversationId)) {
+      return res.status(400).json({ error: "Invalid conversation ID" });
+    }
+    const conversation = await Conversation.findOne({ _id: conversationId, userId });
 
     if (!conversation) {
       return res.status(404).json({ error: "Conversation not found" });

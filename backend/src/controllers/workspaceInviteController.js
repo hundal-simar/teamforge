@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { z } from 'zod';
 import Workspace from '../models/Workspace.js';
 import User from '../models/User.js';
 import { sendInviteEmail } from '../utils/mailer.js';
@@ -15,6 +16,9 @@ export const inviteTeammate = async (req, res) => {
     const { email, role = 'member' } = req.body;
 
     if (!email) return res.status(400).json({ message: 'Email is required' });
+    if (typeof email !== 'string' || !z.string().email().safeParse(email).success) {
+      return res.status(400).json({ message: 'Invalid email address' });
+    }
     if (!['admin', 'member'].includes(role)) {
       return res.status(400).json({ message: 'Invalid role' });
     }
@@ -45,11 +49,18 @@ export const inviteTeammate = async (req, res) => {
     const inviteLink = `${process.env.CLIENT_URL}/join/${token}`;
 
     const queueWithTimeout = async (job, timeoutMs = 3000) => {
-     return Promise.race([
-    job,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('Queue timeout')), timeoutMs)),
-    ]);
-   };
+      let timeout;
+      try {
+        return await Promise.race([
+          job,
+          new Promise((_, reject) => {
+            timeout = setTimeout(() => reject(new Error('Queue timeout')), timeoutMs);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
 
   try {
   await queueWithTimeout(

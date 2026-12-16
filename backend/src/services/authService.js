@@ -96,6 +96,7 @@ const register = async (req, res) => {
 };
 
 const logout = async (req, res) => {
+  await User.updateOne({ _id: req.user._id }, { $unset: { refreshToken: 1 } });
   res.clearCookie('token', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',

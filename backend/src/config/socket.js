@@ -117,6 +117,7 @@ const broadcastPresence = (projectId) => {
 };
 
 export const emitToUser = (userId, event, payload) => {
+  if (!io) return;
   io.to(`user:${userId}`).emit(event, payload);
 };
 
@@ -126,5 +127,6 @@ export const emitToProject = (projectId, event, payload) => {
 };
 
 export const emitToWorkspace = (workspaceId, event, payload) => {
+  if (!io) return;
   io.to(`workspace:${workspaceId}`).emit(event, payload);
 };

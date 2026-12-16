@@ -1,7 +1,12 @@
 import Project from '../models/Project.js';
+import mongoose from 'mongoose';
 
 const isProjectMember = async (req, res, next) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid project id' });
+    }
+
     const project = await Project.findById(req.params.id).populate('workspace');
     if (!project) {
       return res.status(404).json({ message: 'Project not found' });

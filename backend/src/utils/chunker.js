@@ -1,6 +1,13 @@
 import { AI_CONFIG } from "../config/aiConfig.js"
 
 function chunkText(text, maxChunkSize = AI_CONFIG.chunking.maxChunkSize, overlap = AI_CONFIG.chunking.overlap) {
+  if (!Number.isInteger(maxChunkSize) || maxChunkSize <= 0) {
+    throw new RangeError('maxChunkSize must be a positive integer');
+  }
+  if (!Number.isInteger(overlap) || overlap < 0 || overlap >= maxChunkSize) {
+    throw new RangeError('overlap must be a non-negative integer smaller than maxChunkSize');
+  }
+
   const paragraphs = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   const chunks = [];
   let current = "";

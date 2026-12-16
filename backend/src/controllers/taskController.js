@@ -130,6 +130,10 @@ export const updateTaskStatus = async (req, res) => {
     const projectId = task.project._id.toString(); 
     const { columnId, order } = req.body;
 
+    if (!task.project.columns.some((column) => column.id === columnId)) {
+      return res.status(400).json({ message: 'Invalid column for this project' });
+    }
+
     task.columnId = columnId;
     task.order = order;
     await task.save();
