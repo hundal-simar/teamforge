@@ -44,6 +44,7 @@ A real-time collaborative project management tool — Kanban boards with live up
 
 ### Performance & Reliability
 - Redis-backed caching on the board endpoint with **write-through invalidation** — busted immediately on any task mutation, not just a TTL
+- Development-only cache metrics at `GET /api/metrics/cache`; reset benchmark counters with `POST /api/metrics/cache/reset`
 - Background job queue (BullMQ + Redis) for invite emails and due-date reminders — the request/response cycle never blocks on email delivery
 - Scheduled cron job scans for upcoming due dates and queues reminder emails, with duplicate-send protection
 - Rate limiting: strict limits on auth routes (brute-force protection), looser limits on general API routes
@@ -150,6 +151,27 @@ NODE_ENV=development
 ```bash
 npm run dev
 ```
+
+### Cache Performance Benchmark
+
+Run benchmarks only against a development backend (`NODE_ENV=development`) with Redis enabled. Set these values in `backend/.env`:
+
+```
+BENCHMARK_BASE_URL=http://localhost:5000
+BENCHMARK_PROJECT_ID=<test-project-object-id>
+BENCHMARK_COOKIE=token=<test-access-token>
+BENCHMARK_CHAT_QUESTION=<repeatable-test-question>
+```
+
+From `backend`, run `npm run benchmark:cache`. The script warms each cached endpoint, then runs cache-enabled and cache-bypassed measurements at 10, 20, and 50 connections for 30 seconds each. It writes measured results to `backend/benchmarks/cache-performance-results.json` by default; override the location with `BENCHMARK_OUTPUT`. The report does not include credentials, project IDs, or the question.
+
+The benchmark uses `x-teamforge-benchmark` to bypass API/chat rate limits and `x-teamforge-cache-bypass` for the uncached run. Both controls are honored only when `NODE_ENV=development`; production behavior is unchanged. The uncached documentation-Q&A run calls the real retrieval/AI path and may incur provider latency or usage.
+
+### Socket.IO Concurrent Load Test
+
+From `backend`, run `npm run test:socket-load` to start a temporary backend in `NODE_ENV=test` backed by an ephemeral `MongoMemoryServer`. The script creates schema-backed temporary users with workspace `admin`/`member` roles and access tokens from the existing JWT helper, then measures 25, 50, 100, 200, and 500 authenticated Socket.IO connections. It verifies `presence:update` delivery and triggers the actual task-assignment path to verify `notification:new`; server CPU and memory are sampled when available.
+
+Results are saved to `backend/benchmarks/socket-load-results.json` by default; override with `SOCKET_LOAD_OUTPUT`. Temporary sockets, users, workspace, project, tasks, notifications, and activity logs are cleaned up afterward. The current Socket.IO handlers do not acknowledge `project:join` callbacks, and broadcasts have no acknowledgement protocol; the report records this limitation rather than presenting event receipt as a server acknowledgement. No production authentication or event logic is changed.
 
 ### Frontend Setup
 

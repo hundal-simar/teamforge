@@ -9,9 +9,14 @@ const redis = {
 jest.unstable_mockModule('../config/redis.js', () => ({ default: redis }));
 
 const { cacheGet, cacheSet, cacheDel, boardCacheKey } = await import('../utils/cache.js');
+const {
+  getCacheMetrics,
+  resetCacheMetrics,
+} = await import('../utils/cacheMetrics.js');
 
 describe('Redis cache helpers', () => {
   beforeEach(() => {
+    resetCacheMetrics();
     redis.get.mockReset();
     redis.set.mockReset();
     redis.del.mockReset();
@@ -28,6 +33,13 @@ describe('Redis cache helpers', () => {
       await expect(cacheGet('board:missing')).resolves.toBeNull();
       await expect(cacheGet('board:bad')).resolves.toBeNull();
       expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(getCacheMetrics()).toEqual({
+        hits: 1,
+        misses: 2,
+        totalLookups: 3,
+        hitRatePercent: 33.33,
+        redisErrors: 0,
+      });
     } finally {
       errorSpy.mockRestore();
     }
@@ -55,6 +67,13 @@ describe('Redis cache helpers', () => {
       await expect(cacheSet('key', 'value')).resolves.toBeUndefined();
       await expect(cacheDel('key')).resolves.toBeUndefined();
       expect(errorSpy).toHaveBeenCalledTimes(3);
+      expect(getCacheMetrics()).toEqual({
+        hits: 0,
+        misses: 1,
+        totalLookups: 1,
+        hitRatePercent: 0,
+        redisErrors: 3,
+      });
     } finally {
       errorSpy.mockRestore();
     }

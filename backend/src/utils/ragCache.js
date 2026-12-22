@@ -2,6 +2,7 @@ import crypto from "crypto";
 import redis from "../config/redis.js";
 import { retrieveAndAnswer } from "./rag.js"; 
 import { AI_CONFIG } from "../config/aiConfig.js";      
+import { recordCacheHit, recordCacheMiss, recordRedisError } from "./cacheMetrics.js";
 
 const CACHE_TTL_SECONDS = AI_CONFIG.cache.ttlSeconds;
 
@@ -17,26 +18,54 @@ export async function cachedRetrieveAndAnswer(question, retrieveAndAnswer) {
   let canWriteCache = Boolean(redis);
 
   if (redis) {
+    let cached;
     try {
-      const cached = await redis.get(key);
-      if (cached) {
-        console.log(`[cache HIT] ${Date.now() - start}ms`);
-        return { ...JSON.parse(cached), cached: true };
-      }
+      cached = await redis.get(key);
     } catch (err) {
+      recordCacheMiss();
+      recordRedisError();
       console.error('RAG cache read error:', err);
       canWriteCache = false;
     }
+
+    if (cached) {
+      try {
+        const result = JSON.parse(cached);
+        recordCacheHit();
+        console.log(`[cache HIT] ${Date.now() - start}ms`);
+        return { ...result, cached: true };
+      } catch (err) {
+        recordCacheMiss();
+        console.error('RAG cache read error:', err);
+        canWriteCache = false;
+      }
+    } else if (canWriteCache) {
+      recordCacheMiss();
+    }
+  } else {
+    recordCacheMiss();
   }
 
   const result = await retrieveAndAnswer(question);
   console.log(`[cache MISS] ${Date.now() - start}ms`);
 
   if (canWriteCache) {
+    let serialized;
+    let canAttemptWrite = false;
     try {
-      await redis.setEx(key, CACHE_TTL_SECONDS, JSON.stringify(result));
+      serialized = JSON.stringify(result);
+      canAttemptWrite = true;
     } catch (err) {
       console.error('RAG cache write error:', err);
+    }
+
+    if (canAttemptWrite) {
+      try {
+        await redis.setEx(key, CACHE_TTL_SECONDS, serialized);
+      } catch (err) {
+        recordRedisError();
+        console.error('RAG cache write error:', err);
+      }
     }
   }
 

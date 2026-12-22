@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "startedAt": "2026-12-22T07:02:03.479Z",
+  "environment": {
+    "database": "ephemeral MongoMemoryServer",
+    "backendMode": "NODE_ENV=test",
+    "levels": [
+      25,
+      50,
+      100,
+      200,
+      500
+    ],
+    "productionAuthenticationOrEventLogicChanged": false
+  },
+  "acknowledgementSupport": {
+    "projectJoin": "tested; current handler does not invoke the Socket.IO callback",
+    "presenceUpdate": "broadcast event has no acknowledgement protocol",
+    "notificationNew": "targeted event has no acknowledgement protocol"
+  },
+  "runs": [
+    {
+      "requestedConnections": 25,
+      "successfulConnections": 25,
+      "failedConnections": 0,
+      "failedConnectionReasons": {},
+      "connectionSuccessPercent": 100,
+      "presenceEventsExpected": 25,
+      "presenceEventsReceived": 25,
+      "presenceDeliveryPercent": 100,
+      "presenceLatency": {
+        "averageMs": 29.93,
+        "p50Ms": 29.83,
+        "p95Ms": 30.28,
+        "p99Ms": 30.62,
+        "samples": 25
+      },
+      "clientsWithAnyPresenceUpdate": 25,
+      "joinAcknowledgements": {
+        "requested": 25,
+        "received": 0,
+        "supportedByCurrentServerHandler": false
+      },
+      "notificationEvent": {
+        "delivered": true,
+        "latencyMs": 134.58,
+        "taskCreated": true,
+        "notificationAcknowledgementSupported": false
+      },
+      "serverResources": {
+        "available": true,
+        "samples": 1,
+        "cpuPercent": {
+          "average": 0,
+          "max": 0
+        },
+        "memoryBytes": {
+          "average": 128143360,
+          "max": 128143360
+        }
+      }
+    },
+    {
+      "requestedConnections": 50,
+      "successfulConnections": 50,
+      "failedConnections": 0,
+      "failedConnectionReasons": {},
+      "connectionSuccessPercent": 100,
+      "presenceEventsExpected": 50,
+      "presenceEventsReceived": 50,
+      "presenceDeliveryPercent": 100,
+      "presenceLatency": {
+        "averageMs": 37.1,
+        "p50Ms": 36.99,
+        "p95Ms": 37.57,
+        "p99Ms": 37.59,
+        "samples": 50
+      },
+      "clientsWithAnyPresenceUpdate": 50,
+      "joinAcknowledgements": {
+        "requested": 50,
+        "received": 0,
+        "supportedByCurrentServerHandler": false
+      },
+      "notificationEvent": {
+        "delivered": true,
+        "latencyMs": 106.56,
+        "taskCreated": true,
+        "notificationAcknowledgementSupported": false
+      },
+      "serverResources": {
+        "available": true,
+        "samples": 2,
+        "cpuPercent": {
+          "average": 9.4,
+          "max": 17.2
+        },
+        "memoryBytes": {
+          "average": 133498880,
+          "max": 133500928
+        }
+      }
+    },
+    {
+      "requestedConnections": 100,
+      "successfulConnections": 100,
+      "failedConnections": 0,
+      "failedConnectionReasons": {},
+      "connectionSuccessPercent": 100,
+      "presenceEventsExpected": 100,
+      "presenceEventsReceived": 100,
+      "presenceDeliveryPercent": 100,
+      "presenceLatency": {
+        "averageMs": 26.51,
+        "p50Ms": 26.4,
+        "p95Ms": 27.37,
+        "p99Ms": 27.53,
+        "samples": 100
+      },
+      "clientsWithAnyPresenceUpdate": 100,
+      "joinAcknowledgements": {
+        "requested": 100,
+        "received": 0,
+        "supportedByCurrentServerHandler": false
+      },
+      "notificationEvent": {
+        "delivered": true,
+        "latencyMs": 40.64,
+        "taskCreated": true,
+        "notificationAcknowledgementSupported": false
+      },
+      "serverResources": {
+        "available": true,
+        "samples": 2,
+        "cpuPercent": {
+          "average": 28.9,
+          "max": 53.1
+        },
+        "memoryBytes": {
+          "average": 147261440,
+          "max": 147337216
+        }
+      }
+    },
+    {
+      "requestedConnections": 200,
+      "successfulConnections": 200,
+      "failedConnections": 0,
+      "failedConnectionReasons": {},
+      "connectionSuccessPercent": 100,
+      "presenceEventsExpected": 200,
+      "presenceEventsReceived": 200,
+      "presenceDeliveryPercent": 100,
+      "presenceLatency": {
+        "averageMs": 38.05,
+        "p50Ms": 37.76,
+        "p95Ms": 39.07,
+        "p99Ms": 39.12,
+        "samples": 200
+      },
+      "clientsWithAnyPresenceUpdate": 200,
+      "joinAcknowledgements": {
+        "requested": 200,
+        "received": 0,
+        "supportedByCurrentServerHandler": false
+      },
+      "notificationEvent": {
+        "delivered": true,
+        "latencyMs": 63.1,
+        "taskCreated": true,
+        "notificationAcknowledgementSupported": false
+      },
+      "serverResources": {
+        "available": true,
+        "samples": 2,
+        "cpuPercent": {
+          "average": 26.55,
+          "max": 46.9
+        },
+        "memoryBytes": {
+          "average": 116183040,
+          "max": 118091776
+        }
+      }
+    },
+    {
+      "requestedConnections": 500,
+      "successfulConnections": 500,
+      "failedConnections": 0,
+      "failedConnectionReasons": {},
+      "connectionSuccessPercent": 100,
+      "presenceEventsExpected": 500,
+      "presenceEventsReceived": 500,
+      "presenceDeliveryPercent": 100,
+      "presenceLatency": {
+        "averageMs": 73.96,
+        "p50Ms": 72.64,
+        "p95Ms": 77.14,
+        "p99Ms": 77.4,
+        "samples": 500
+      },
+      "clientsWithAnyPresenceUpdate": 500,
+      "joinAcknowledgements": {
+        "requested": 500,
+        "received": 0,
+        "supportedByCurrentServerHandler": false
+      },
+      "notificationEvent": {
+        "delivered": true,
+        "latencyMs": 80.48,
+        "taskCreated": true,
+        "notificationAcknowledgementSupported": false
+      },
+      "serverResources": {
+        "available": true,
+        "samples": 3,
+        "cpuPercent": {
+          "average": 49.23,
+          "max": 75
+        },
+        "memoryBytes": {
+          "average": 143697237,
+          "max": 153014272
+        }
+      }
+    }
+  ],
+  "backend": {
+    "started": true,
+    "isolatedTestMode": true
+  },
+  "cleanup": {
+    "completed": true
+  },
+  "finishedAt": "2026-12-22T07:02:24.572Z"
+}

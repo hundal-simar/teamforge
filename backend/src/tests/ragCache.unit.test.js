@@ -7,9 +7,14 @@ jest.unstable_mockModule('../config/redis.js', () => ({
 }));
 
 const { cachedRetrieveAndAnswer } = await import('../utils/ragCache.js');
+const {
+  getCacheMetrics,
+  resetCacheMetrics,
+} = await import('../utils/cacheMetrics.js');
 
 describe('cachedRetrieveAndAnswer', () => {
   beforeEach(() => {
+    resetCacheMetrics();
     redisGet.mockReset();
     redisSetEx.mockReset();
     redisSetEx.mockResolvedValue('OK');
@@ -31,6 +36,7 @@ describe('cachedRetrieveAndAnswer', () => {
     expect(redisGet).toHaveBeenCalledWith(expect.stringMatching(/^rag:answer:[a-f0-9]{64}$/));
     expect(retrieve).not.toHaveBeenCalled();
     expect(redisSetEx).not.toHaveBeenCalled();
+    expect(getCacheMetrics()).toMatchObject({ hits: 1, misses: 0, redisErrors: 0 });
   });
 
   it('retrieves and caches a miss with the configured expiration', async () => {
@@ -53,6 +59,7 @@ describe('cachedRetrieveAndAnswer', () => {
       3600,
       JSON.stringify(answer)
     );
+    expect(getCacheMetrics()).toMatchObject({ hits: 0, misses: 1, redisErrors: 0 });
   });
 
   it('returns the retrieved answer when Redis reads fail', async () => {
@@ -70,6 +77,7 @@ describe('cachedRetrieveAndAnswer', () => {
 
     expect(retrieve).toHaveBeenCalledWith('question');
     expect(redisSetEx).not.toHaveBeenCalled();
+    expect(getCacheMetrics()).toMatchObject({ hits: 0, misses: 1, redisErrors: 1 });
   });
 
   it('falls back to retrieval when a cached value cannot be decoded', async () => {
@@ -109,5 +117,6 @@ describe('cachedRetrieveAndAnswer', () => {
 
     expect(retrieve).toHaveBeenCalledTimes(1);
     expect(redisSetEx).toHaveBeenCalledTimes(1);
+    expect(getCacheMetrics()).toMatchObject({ hits: 0, misses: 1, redisErrors: 1 });
   });
 });

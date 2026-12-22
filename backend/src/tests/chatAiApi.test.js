@@ -167,6 +167,37 @@ describe('AI chat API', () => {
     );
   });
 
+  it('bypasses the documentation answer cache only when requested in development', async () => {
+    const { cookie } = await registerAndLogin();
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development';
+    retrieveAndAnswer.mockResolvedValue({
+      answer: 'Freshly retrieved answer',
+      sources: ['guide.md'],
+    });
+
+    try {
+      const res = await request(app)
+        .post('/api/chat/ask-docs')
+        .set('Cookie', cookie)
+        .set('x-teamforge-benchmark', '1')
+        .set('x-teamforge-cache-bypass', '1')
+        .send({ question: 'Where are tasks stored?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        answer: 'Freshly retrieved answer',
+        sources: ['guide.md'],
+        cached: false,
+      });
+      expect(retrieveAndAnswer).toHaveBeenCalledWith('Where are tasks stored?');
+      expect(cachedRetrieveAndAnswer).not.toHaveBeenCalled();
+    } finally {
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
   it('persists tool-assisted conversation messages and returns tools used', async () => {
     const { cookie } = await registerAndLogin();
     chatWithTools.mockResolvedValue({

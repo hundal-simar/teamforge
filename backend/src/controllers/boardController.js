@@ -1,6 +1,7 @@
 import Project from '../models/Project.js';
 import Task from '../models/Task.js';
 import { cacheGet, cacheSet, boardCacheKey } from '../utils/cache.js';
+import { isDevelopmentCacheBypass } from '../utils/cacheBypass.js';
 
 // GET /api/projects/:id/board
 
@@ -8,8 +9,9 @@ export const getBoard = async (req, res) => {
   try {
     const { id: projectId } = req.params;
     const key = boardCacheKey(projectId);
+    const bypassCache = isDevelopmentCacheBypass(req);
 
-    const cached = await cacheGet(key);
+    const cached = bypassCache ? null : await cacheGet(key);
     if (cached) {
       return res.status(200).json({ ...cached, cached: true }); 
     }
@@ -22,7 +24,7 @@ export const getBoard = async (req, res) => {
       .sort({ columnId: 1, order: 1 });
 
     const board = { project, tasks };
-    await cacheSet(key, board);
+    if (!bypassCache) await cacheSet(key, board);
 
     res.status(200).json({ ...board, cached: false });
   } catch (err) {

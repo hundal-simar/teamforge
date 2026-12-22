@@ -8,7 +8,9 @@
   "main": "index.js",
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "dev" : "nodemon server.js"
+    "dev": "nodemon server.js",
+    "benchmark:cache": "node scripts/benchmark-cache.mjs",
+    "test:socket-load": "node scripts/socket-load-test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -34,8 +36,11 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "autocannon": "^9.0.0",
     "jest": "^30.4.2",
     "mongodb-memory-server": "^11.2.0",
+    "pidusage": "^4.1.1",
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.2.2"
   }
 }

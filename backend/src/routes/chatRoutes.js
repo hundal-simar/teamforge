@@ -5,6 +5,7 @@ import { askGemini, streamGemini, chatWithTools } from "../utils/geminiClient.js
 import { chatRateLimit } from "../middlewares/chatRateLimit.js";
 import { retrieveAndAnswer } from "../utils/rag.js";
 import { cachedRetrieveAndAnswer } from "../utils/ragCache.js";
+import { isDevelopmentCacheBypass } from "../utils/cacheBypass.js";
 import protect from "../middlewares/protect.js";
 
 const router = express.Router();
@@ -77,7 +78,9 @@ router.post("/ask-docs", protect, chatRateLimit, async (req, res) => {
       return res.status(400).json({ error: "Question is required" });
     }
 
-    const result = await cachedRetrieveAndAnswer(question, retrieveAndAnswer);
+    const result = isDevelopmentCacheBypass(req)
+      ? { ...(await retrieveAndAnswer(question)), cached: false }
+      : await cachedRetrieveAndAnswer(question, retrieveAndAnswer);
     res.json(result);
   } catch (err) {
     console.error(err);

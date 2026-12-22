@@ -5,21 +5,22 @@ import User from '../models/User.js';
 
 let io;
 
-// projectId -> Map<userId, Set<socketId>>
-// the Set matters: if the same user opens 2 tabs, both socket ids are tracked,
-// but the user is only removed from presence once BOTH tabs disconnect
+const PRESENCE_BROADCAST_INTERVAL_MS = 25;
+
+// projectId -> { users: Map<userId, Set<socketId>>, timer, lastBroadcastCount }
 const presenceMap = new Map();
 
 
 export const initSocket = (server) => {
-  io = new Server(server, {
+  const socketServer = new Server(server, {
     cors: {
       origin: process.env.CLIENT_URL,
       credentials: true,
     },
   });
+  io = socketServer;
 
-  io.use(async (socket, next) => {
+  socketServer.use(async (socket, next) => {
     try {
       //console.log(cookie);
       //console.log('handshake hit');
@@ -47,27 +48,37 @@ export const initSocket = (server) => {
     }
   });
 
-  io.on('connection', (socket) => {
+  socketServer.on('connection', (socket) => {
     console.log(`Socket connected: ${socket.user._id}`);
 
     socket.join(`user:${socket.user._id}`);
 
     socket.on('project:join', (projectId) => {
-    socket.join(`project:${projectId}`);
-    socket.currentProjectId = projectId;
+      if (socket.currentProjectId && socket.currentProjectId !== projectId) {
+        const previousProjectId = socket.currentProjectId;
+        socket.leave(`project:${previousProjectId}`);
+        socket.currentProjectId = null;
+        removeFromPresence(previousProjectId, socket.user._id.toString(), socket.id);
+      }
 
-    addToPresence(projectId, socket.user._id.toString(), socket.id);
-    broadcastPresence(projectId);
+      socket.join(`project:${projectId}`);
+      socket.currentProjectId = projectId;
+      addToPresence(projectId, socket.user._id.toString(), socket.id);
     });
 
     socket.on('project:leave', (projectId) => {
       socket.leave(`project:${projectId}`);
-      removeFromPresence(projectId, socket.user._id.toString(), socket.id);
+      if (socket.currentProjectId === projectId) {
+        socket.currentProjectId = null;
+        removeFromPresence(projectId, socket.user._id.toString(), socket.id);
+      }
     });
 
     socket.on('disconnect', () => {
       if (socket.currentProjectId) {
-        removeFromPresence(socket.currentProjectId, socket.user._id.toString(), socket.id);
+        const projectId = socket.currentProjectId;
+        socket.currentProjectId = null;
+        removeFromPresence(projectId, socket.user._id.toString(), socket.id);
       }
     });
 
@@ -79,41 +90,83 @@ export const initSocket = (server) => {
       socket.leave(`workspace:${workspaceId}`);
    });
   });
+
+  server.once('close', () => {
+    if (io === socketServer) clearPresenceState();
+  });
+
+  return socketServer;
+};
+
+const getPresenceState = (projectId) => {
+  let state = presenceMap.get(projectId);
+  if (!state) {
+    state = {
+      users: new Map(),
+      timer: null,
+      lastBroadcastCount: 0,
+    };
+    presenceMap.set(projectId, state);
+  }
+  return state;
 };
 
 const addToPresence = (projectId, userId, socketId) => {
-  if (!presenceMap.has(projectId)) presenceMap.set(projectId, new Map());
-  const userMap = presenceMap.get(projectId);
+  const state = getPresenceState(projectId);
+  let sockets = state.users.get(userId);
+  const isNewUser = !sockets;
+  if (!sockets) {
+    sockets = new Set();
+    state.users.set(userId, sockets);
+  }
 
-  if (!userMap.has(userId)) userMap.set(userId, new Set());
-  userMap.get(userId).add(socketId);
+  sockets.add(socketId);
+  if (isNewUser) schedulePresenceBroadcast(projectId, state);
 };
 
 const removeFromPresence = (projectId, userId, socketId) => {
-  const userMap = presenceMap.get(projectId);
-  if (!userMap) return;
+  const state = presenceMap.get(projectId);
+  if (!state) return;
 
-  const socketSet = userMap.get(userId);
-  if (!socketSet) return;
+  const sockets = state.users.get(userId);
+  if (!sockets || !sockets.delete(socketId)) return;
 
-  socketSet.delete(socketId);
-
-  // only drop the user entirely once ALL their tabs/sockets for this project are gone
-  if (socketSet.size === 0) {
-    userMap.delete(userId);
+  if (sockets.size === 0) {
+    state.users.delete(userId);
+    schedulePresenceBroadcast(projectId, state);
   }
-
-  if (userMap.size === 0) {
-    presenceMap.delete(projectId);
-  }
-
-  broadcastPresence(projectId);
 };
 
-const broadcastPresence = (projectId) => {
-  const userMap = presenceMap.get(projectId);
-  const count = userMap ? userMap.size : 0; // size of the Map = number of UNIQUE users, not sockets
-  io.to(`project:${projectId}`).emit('presence:update', { projectId, count });
+const schedulePresenceBroadcast = (projectId, state) => {
+  if (state.users.size === state.lastBroadcastCount) {
+    if (state.timer) {
+      clearTimeout(state.timer);
+      state.timer = null;
+    }
+    if (state.users.size === 0) presenceMap.delete(projectId);
+    return;
+  }
+
+  if (state.timer) return;
+
+  state.timer = setTimeout(() => {
+    state.timer = null;
+    if (io && presenceMap.get(projectId) === state) {
+      const count = state.users.size;
+      if (count !== state.lastBroadcastCount) {
+        state.lastBroadcastCount = count;
+        io.to(`project:${projectId}`).emit('presence:update', { projectId, count });
+      }
+      if (count === 0) presenceMap.delete(projectId);
+    }
+  }, PRESENCE_BROADCAST_INTERVAL_MS);
+};
+
+const clearPresenceState = () => {
+  for (const { timer } of presenceMap.values()) {
+    if (timer) clearTimeout(timer);
+  }
+  presenceMap.clear();
 };
 
 export const emitToUser = (userId, event, payload) => {

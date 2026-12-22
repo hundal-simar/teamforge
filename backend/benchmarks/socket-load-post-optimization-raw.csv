@@ -1,0 +1,6 @@
+requested_connections,successful_connections,failed_connections,connection_success_percent,presence_events_expected,presence_events_received,presence_delivery_percent,presence_average_ms,presence_p50_ms,presence_p95_ms,presence_p99_ms,notification_delivered,notification_latency_ms,join_acknowledgements_requested,join_acknowledgements_received,join_ack_supported,cpu_samples,cpu_average_percent,cpu_max_percent,memory_average_bytes,memory_max_bytes
+25,25,0,100,25,25,100,29.93,29.83,30.28,30.62,true,134.58,25,0,false,1,0,0,128143360,128143360
+50,50,0,100,50,50,100,37.1,36.99,37.57,37.59,true,106.56,50,0,false,2,9.4,17.2,133498880,133500928
+100,100,0,100,100,100,100,26.51,26.4,27.37,27.53,true,40.64,100,0,false,2,28.9,53.1,147261440,147337216
+200,200,0,100,200,200,100,38.05,37.76,39.07,39.12,true,63.1,200,0,false,2,26.55,46.9,116183040,118091776
+500,500,0,100,500,500,100,73.96,72.64,77.14,77.4,true,80.48,500,0,false,3,49.23,75,143697237,153014272

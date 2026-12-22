@@ -20,5 +20,6 @@ Thumbs.db
 # vscode
 .vscode/
 coverage/
+backend/benchmarks/socket-load-results.json
 
 docs

@@ -20,6 +20,8 @@ import meRoutes from './src/routes/meRoutes.js';
 import userRoutes from './src/routes/userRoutes.js';
 import healthRoute from './src/routes/healthRoute.js';
 import chatRoutes from './src/routes/chatRoutes.js';
+import cacheMetricsRoutes from './src/routes/cacheMetricsRoutes.js';
+import { isDevelopmentBenchmarkRequest } from './src/utils/cacheBypass.js';
 
 dotenv.config();
 
@@ -54,7 +56,11 @@ app.use(compression());
 
 connectDB();
 
-app.use('/api', apiLimiter);
+app.use('/api', (req, res, next) => {
+  if (isDevelopmentBenchmarkRequest(req)) return next();
+  apiLimiter(req, res, next);
+});
+app.use('/api/metrics/cache', cacheMetricsRoutes);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
