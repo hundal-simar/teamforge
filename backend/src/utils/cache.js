@@ -4,16 +4,12 @@ import { recordCacheHit, recordCacheMiss, recordRedisError } from './cacheMetric
 const DEFAULT_TTL = 60 * 5;
 
 export const cacheGet = async (key) => {
-  if (!redis) {
-    recordCacheMiss();
-    return null;
-  }
+  if (!redis) return null;
 
   let value;
   try {
     value = await redis.get(key);
   } catch (err) {
-    recordCacheMiss();
     recordRedisError();
     console.error('Cache get error:', err);
     return null;

@@ -54,7 +54,20 @@ describe('cache metrics endpoint', () => {
       hits: 0,
       misses: 0,
       totalLookups: 0,
-      hitRatePercent: 0,
+      hitRatePercent: null,
+      redisErrors: 0,
+    });
+  });
+
+  it('does not calculate a hit rate before any cache lookups', async () => {
+    const response = await request(app).get('/api/metrics/cache');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      hits: 0,
+      misses: 0,
+      totalLookups: 0,
+      hitRatePercent: null,
       redisErrors: 0,
     });
   });

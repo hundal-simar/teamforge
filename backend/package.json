@@ -10,6 +10,7 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "dev": "nodemon server.js",
     "benchmark:cache": "node scripts/benchmark-cache.mjs",
+    "benchmark:api-cache": "node scripts/benchmark-api-cache.mjs",
     "test:socket-load": "node scripts/socket-load-test.mjs"
   },
   "dependencies": {

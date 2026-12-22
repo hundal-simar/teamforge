@@ -22,7 +22,6 @@ export async function cachedRetrieveAndAnswer(question, retrieveAndAnswer) {
     try {
       cached = await redis.get(key);
     } catch (err) {
-      recordCacheMiss();
       recordRedisError();
       console.error('RAG cache read error:', err);
       canWriteCache = false;
@@ -42,8 +41,6 @@ export async function cachedRetrieveAndAnswer(question, retrieveAndAnswer) {
     } else if (canWriteCache) {
       recordCacheMiss();
     }
-  } else {
-    recordCacheMiss();
   }
 
   const result = await retrieveAndAnswer(question);
@@ -61,7 +58,7 @@ export async function cachedRetrieveAndAnswer(question, retrieveAndAnswer) {
 
     if (canAttemptWrite) {
       try {
-        await redis.setEx(key, CACHE_TTL_SECONDS, serialized);
+        await redis.set(key, serialized, 'EX', CACHE_TTL_SECONDS);
       } catch (err) {
         recordRedisError();
         console.error('RAG cache write error:', err);

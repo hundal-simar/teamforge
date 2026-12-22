@@ -1,0 +1,869 @@
+{
+  "schemaVersion": 1,
+  "status": "complete",
+  "startedAt": "2026-12-22T10:51:30.989Z",
+  "configuration": {
+    "endpoints": [
+      {
+        "id": "board",
+        "method": "GET",
+        "route": "GET /api/projects/:id/board"
+      },
+      {
+        "id": "ask-docs",
+        "method": "POST",
+        "route": "POST /api/chat/ask-docs"
+      }
+    ],
+    "cacheModes": [
+      "enabled",
+      "bypassed"
+    ],
+    "connections": 100,
+    "durationSeconds": 30,
+    "warmupSeconds": 5,
+    "repeatsPerEndpointAndMode": 3,
+    "latencyPercentiles": "nearest-rank over completed HTTP response latencies",
+    "mongodb": "ephemeral MongoMemoryServer instance",
+    "redis": "dedicated BENCHMARK_REDIS_URL; URL and credentials are not recorded",
+    "deterministicDocsAnswer": "enabled only for this development benchmark process",
+    "requestAccounting": "sent requests includes in-flight at stop; pending are not failures; RPS uses completed requests"
+  },
+  "verification": {
+    "redisPingSucceeded": true,
+    "seededTemporaryUser": true,
+    "seededWorkspaceMembership": true,
+    "seededProjectsAndTasks": true,
+    "isolatedBackendReady": true,
+    "board-repeat-1": {
+      "coldResponseWasUncached": true,
+      "warmResponseWasCached": true,
+      "cacheMetricsAfterColdAndWarm": {
+        "hits": 1,
+        "misses": 1,
+        "totalLookups": 2,
+        "hitRatePercent": 50,
+        "redisErrors": 0
+      },
+      "bypassResponseWasUncached": true,
+      "bypassLookups": 0,
+      "cachedAndBypassedResponsesEquivalent": true
+    },
+    "ask-docs-repeat-1": {
+      "coldResponseWasUncached": true,
+      "warmResponseWasCached": true,
+      "cacheMetricsAfterColdAndWarm": {
+        "hits": 1,
+        "misses": 1,
+        "totalLookups": 2,
+        "hitRatePercent": 50,
+        "redisErrors": 0
+      },
+      "bypassResponseWasUncached": true,
+      "bypassLookups": 0,
+      "cachedAndBypassedResponsesEquivalent": true
+    },
+    "board-repeat-2": {
+      "coldResponseWasUncached": true,
+      "warmResponseWasCached": true,
+      "cacheMetricsAfterColdAndWarm": {
+        "hits": 1,
+        "misses": 1,
+        "totalLookups": 2,
+        "hitRatePercent": 50,
+        "redisErrors": 0
+      },
+      "bypassResponseWasUncached": true,
+      "bypassLookups": 0,
+      "cachedAndBypassedResponsesEquivalent": true
+    },
+    "ask-docs-repeat-2": {
+      "coldResponseWasUncached": true,
+      "warmResponseWasCached": true,
+      "cacheMetricsAfterColdAndWarm": {
+        "hits": 1,
+        "misses": 1,
+        "totalLookups": 2,
+        "hitRatePercent": 50,
+        "redisErrors": 0
+      },
+      "bypassResponseWasUncached": true,
+      "bypassLookups": 0,
+      "cachedAndBypassedResponsesEquivalent": true
+    },
+    "board-repeat-3": {
+      "coldResponseWasUncached": true,
+      "warmResponseWasCached": true,
+      "cacheMetricsAfterColdAndWarm": {
+        "hits": 1,
+        "misses": 1,
+        "totalLookups": 2,
+        "hitRatePercent": 50,
+        "redisErrors": 0
+      },
+      "bypassResponseWasUncached": true,
+      "bypassLookups": 0,
+      "cachedAndBypassedResponsesEquivalent": true
+    },
+    "ask-docs-repeat-3": {
+      "coldResponseWasUncached": true,
+      "warmResponseWasCached": true,
+      "cacheMetricsAfterColdAndWarm": {
+        "hits": 1,
+        "misses": 1,
+        "totalLookups": 2,
+        "hitRatePercent": 50,
+        "redisErrors": 0
+      },
+      "bypassResponseWasUncached": true,
+      "bypassLookups": 0,
+      "cachedAndBypassedResponsesEquivalent": true
+    }
+  },
+  "measurements": [
+    {
+      "endpoint": "board",
+      "method": "GET",
+      "cacheMode": "enabled",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.21,
+      "totalRequests": 8536,
+      "successfulRequests": 8436,
+      "failedRequests": 0,
+      "requestsPerSecond": 279.25,
+      "successfulRequestsPerSecond": 279.25,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 356.12,
+        "p50Ms": 340.83,
+        "p95Ms": 513.24,
+        "p99Ms": 610.48,
+        "samples": 8436
+      },
+      "redisMetrics": {
+        "hits": 8517,
+        "misses": 0,
+        "totalLookups": 8517,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 8436,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:51:41.391Z",
+      "finishedAt": "2026-12-22T10:52:11.606Z",
+      "repeat": 1,
+      "completedRequests": 8436,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 282.56
+    },
+    {
+      "endpoint": "board",
+      "method": "GET",
+      "cacheMode": "bypassed",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.19,
+      "totalRequests": 4681,
+      "successfulRequests": 4581,
+      "failedRequests": 0,
+      "requestsPerSecond": 151.74,
+      "successfulRequestsPerSecond": 151.74,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 653.24,
+        "p50Ms": 624.53,
+        "p95Ms": 851.06,
+        "p99Ms": 969.57,
+        "samples": 4581
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 4581,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:52:17.059Z",
+      "finishedAt": "2026-12-22T10:52:47.254Z",
+      "repeat": 1,
+      "completedRequests": 4581,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 155.05
+    },
+    {
+      "endpoint": "ask-docs",
+      "method": "POST",
+      "cacheMode": "enabled",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.2,
+      "totalRequests": 17665,
+      "successfulRequests": 17565,
+      "failedRequests": 0,
+      "requestsPerSecond": 581.62,
+      "successfulRequestsPerSecond": 581.62,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 171.04,
+        "p50Ms": 162.26,
+        "p95Ms": 222.42,
+        "p99Ms": 274.55,
+        "samples": 17565
+      },
+      "redisMetrics": {
+        "hits": 17732,
+        "misses": 0,
+        "totalLookups": 17732,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 17565,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:52:52.978Z",
+      "finishedAt": "2026-12-22T10:53:23.190Z",
+      "repeat": 1,
+      "completedRequests": 17565,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 584.93
+    },
+    {
+      "endpoint": "ask-docs",
+      "method": "POST",
+      "cacheMode": "bypassed",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.19,
+      "totalRequests": 19803,
+      "successfulRequests": 19703,
+      "failedRequests": 0,
+      "requestsPerSecond": 652.63,
+      "successfulRequestsPerSecond": 652.63,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 152.74,
+        "p50Ms": 114.79,
+        "p95Ms": 303.4,
+        "p99Ms": 385.47,
+        "samples": 19703
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 19703,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:53:28.453Z",
+      "finishedAt": "2026-12-22T10:53:58.654Z",
+      "repeat": 1,
+      "completedRequests": 19703,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 655.95
+    },
+    {
+      "endpoint": "board",
+      "method": "GET",
+      "cacheMode": "enabled",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.22,
+      "totalRequests": 9046,
+      "successfulRequests": 8946,
+      "failedRequests": 0,
+      "requestsPerSecond": 296.03,
+      "successfulRequestsPerSecond": 296.03,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 335.8,
+        "p50Ms": 312.26,
+        "p95Ms": 492.3,
+        "p99Ms": 574.84,
+        "samples": 8946
+      },
+      "redisMetrics": {
+        "hits": 9041,
+        "misses": 0,
+        "totalLookups": 9041,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 8946,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:54:03.918Z",
+      "finishedAt": "2026-12-22T10:54:34.146Z",
+      "repeat": 2,
+      "completedRequests": 8946,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 299.34
+    },
+    {
+      "endpoint": "board",
+      "method": "GET",
+      "cacheMode": "bypassed",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.23,
+      "totalRequests": 5107,
+      "successfulRequests": 5007,
+      "failedRequests": 0,
+      "requestsPerSecond": 165.63,
+      "successfulRequestsPerSecond": 165.63,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 594.84,
+        "p50Ms": 564.16,
+        "p95Ms": 783.43,
+        "p99Ms": 853.14,
+        "samples": 5007
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 5007,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:54:39.592Z",
+      "finishedAt": "2026-12-22T10:55:09.825Z",
+      "repeat": 2,
+      "completedRequests": 5007,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 168.94
+    },
+    {
+      "endpoint": "ask-docs",
+      "method": "POST",
+      "cacheMode": "enabled",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.28,
+      "totalRequests": 14671,
+      "successfulRequests": 14571,
+      "failedRequests": 0,
+      "requestsPerSecond": 481.21,
+      "successfulRequestsPerSecond": 481.21,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 206.81,
+        "p50Ms": 181.63,
+        "p95Ms": 313.19,
+        "p99Ms": 419.51,
+        "samples": 14571
+      },
+      "redisMetrics": {
+        "hits": 14767,
+        "misses": 0,
+        "totalLookups": 14767,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 14571,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:55:15.174Z",
+      "finishedAt": "2026-12-22T10:55:45.462Z",
+      "repeat": 2,
+      "completedRequests": 14571,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 484.51
+    },
+    {
+      "endpoint": "ask-docs",
+      "method": "POST",
+      "cacheMode": "bypassed",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.1,
+      "totalRequests": 26101,
+      "successfulRequests": 26001,
+      "failedRequests": 0,
+      "requestsPerSecond": 863.82,
+      "successfulRequestsPerSecond": 863.82,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 115.52,
+        "p50Ms": 103.29,
+        "p95Ms": 173.44,
+        "p99Ms": 214.88,
+        "samples": 26001
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 26001,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:55:50.679Z",
+      "finishedAt": "2026-12-22T10:56:20.794Z",
+      "repeat": 2,
+      "completedRequests": 26001,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 867.14
+    },
+    {
+      "endpoint": "board",
+      "method": "GET",
+      "cacheMode": "enabled",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.28,
+      "totalRequests": 9935,
+      "successfulRequests": 9835,
+      "failedRequests": 0,
+      "requestsPerSecond": 324.8,
+      "successfulRequestsPerSecond": 324.8,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 305.46,
+        "p50Ms": 284,
+        "p95Ms": 420.3,
+        "p99Ms": 500.25,
+        "samples": 9835
+      },
+      "redisMetrics": {
+        "hits": 9948,
+        "misses": 0,
+        "totalLookups": 9948,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 9835,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:56:26.133Z",
+      "finishedAt": "2026-12-22T10:56:56.425Z",
+      "repeat": 3,
+      "completedRequests": 9835,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 328.1
+    },
+    {
+      "endpoint": "board",
+      "method": "GET",
+      "cacheMode": "bypassed",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.2,
+      "totalRequests": 4520,
+      "successfulRequests": 4420,
+      "failedRequests": 0,
+      "requestsPerSecond": 146.36,
+      "successfulRequestsPerSecond": 146.36,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 672.13,
+        "p50Ms": 621.04,
+        "p95Ms": 960.43,
+        "p99Ms": 1069.91,
+        "samples": 4420
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 4420,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:57:01.888Z",
+      "finishedAt": "2026-12-22T10:57:32.093Z",
+      "repeat": 3,
+      "completedRequests": 4420,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 149.67
+    },
+    {
+      "endpoint": "ask-docs",
+      "method": "POST",
+      "cacheMode": "enabled",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.25,
+      "totalRequests": 14013,
+      "successfulRequests": 13913,
+      "failedRequests": 0,
+      "requestsPerSecond": 459.93,
+      "successfulRequestsPerSecond": 459.93,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 216.65,
+        "p50Ms": 204.65,
+        "p95Ms": 321.27,
+        "p99Ms": 414.5,
+        "samples": 13913
+      },
+      "redisMetrics": {
+        "hits": 14005,
+        "misses": 0,
+        "totalLookups": 14005,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 13913,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:57:37.573Z",
+      "finishedAt": "2026-12-22T10:58:07.837Z",
+      "repeat": 3,
+      "completedRequests": 13913,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 463.24
+    },
+    {
+      "endpoint": "ask-docs",
+      "method": "POST",
+      "cacheMode": "bypassed",
+      "connections": 100,
+      "configuredDurationSeconds": 30,
+      "measuredDurationSeconds": 30.21,
+      "totalRequests": 26617,
+      "successfulRequests": 26517,
+      "failedRequests": 0,
+      "requestsPerSecond": 877.76,
+      "successfulRequestsPerSecond": 877.76,
+      "httpErrorRatePercent": 0,
+      "latency": {
+        "averageMs": 113.58,
+        "p50Ms": 103.92,
+        "p95Ms": 161.58,
+        "p99Ms": 223.75,
+        "samples": 26517
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      },
+      "validation": {
+        "responseCount": 26517,
+        "invalidResponses": 0,
+        "cacheMarkerMismatches": 0,
+        "responsesMatchedExpectedPayload": true
+      },
+      "autocannon": {
+        "errors": 0,
+        "timeouts": 0,
+        "resets": 0,
+        "non2xx": 0
+      },
+      "startedAt": "2026-12-22T10:58:12.996Z",
+      "finishedAt": "2026-12-22T10:58:43.220Z",
+      "repeat": 3,
+      "completedRequests": 26517,
+      "pendingAtStop": 100,
+      "attemptedRequestsPerSecond": 881.07
+    }
+  ],
+  "summaries": [
+    {
+      "endpoint": "board",
+      "cacheMode": "enabled",
+      "completedRuns": 3,
+      "averagesAcrossRuns": {
+        "totalRequests": 9172.33,
+        "completedRequests": 9072.33,
+        "successfulRequests": 9072.33,
+        "failedRequests": 0,
+        "pendingAtStop": 100,
+        "requestsPerSecond": 300.03,
+        "attemptedRequestsPerSecond": 303.33,
+        "successfulRequestsPerSecond": 300.03,
+        "httpErrorRatePercent": 0,
+        "averageLatencyMs": 332.46,
+        "p50LatencyMs": 312.36,
+        "p95LatencyMs": 475.28,
+        "p99LatencyMs": 561.86
+      },
+      "redisMetrics": {
+        "hits": 27506,
+        "misses": 0,
+        "totalLookups": 27506,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      }
+    },
+    {
+      "endpoint": "board",
+      "cacheMode": "bypassed",
+      "completedRuns": 3,
+      "averagesAcrossRuns": {
+        "totalRequests": 4769.33,
+        "completedRequests": 4669.33,
+        "successfulRequests": 4669.33,
+        "failedRequests": 0,
+        "pendingAtStop": 100,
+        "requestsPerSecond": 154.58,
+        "attemptedRequestsPerSecond": 157.89,
+        "successfulRequestsPerSecond": 154.58,
+        "httpErrorRatePercent": 0,
+        "averageLatencyMs": 640.07,
+        "p50LatencyMs": 603.24,
+        "p95LatencyMs": 864.97,
+        "p99LatencyMs": 964.21
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      }
+    },
+    {
+      "endpoint": "ask-docs",
+      "cacheMode": "enabled",
+      "completedRuns": 3,
+      "averagesAcrossRuns": {
+        "totalRequests": 15449.67,
+        "completedRequests": 15349.67,
+        "successfulRequests": 15349.67,
+        "failedRequests": 0,
+        "pendingAtStop": 100,
+        "requestsPerSecond": 507.59,
+        "attemptedRequestsPerSecond": 510.89,
+        "successfulRequestsPerSecond": 507.59,
+        "httpErrorRatePercent": 0,
+        "averageLatencyMs": 198.17,
+        "p50LatencyMs": 182.85,
+        "p95LatencyMs": 285.63,
+        "p99LatencyMs": 369.52
+      },
+      "redisMetrics": {
+        "hits": 46504,
+        "misses": 0,
+        "totalLookups": 46504,
+        "hitRatePercent": 100,
+        "redisErrors": 0
+      }
+    },
+    {
+      "endpoint": "ask-docs",
+      "cacheMode": "bypassed",
+      "completedRuns": 3,
+      "averagesAcrossRuns": {
+        "totalRequests": 24173.67,
+        "completedRequests": 24073.67,
+        "successfulRequests": 24073.67,
+        "failedRequests": 0,
+        "pendingAtStop": 100,
+        "requestsPerSecond": 798.07,
+        "attemptedRequestsPerSecond": 801.39,
+        "successfulRequestsPerSecond": 798.07,
+        "httpErrorRatePercent": 0,
+        "averageLatencyMs": 127.28,
+        "p50LatencyMs": 107.33,
+        "p95LatencyMs": 212.81,
+        "p99LatencyMs": 274.7
+      },
+      "redisMetrics": {
+        "hits": 0,
+        "misses": 0,
+        "totalLookups": 0,
+        "hitRatePercent": null,
+        "redisErrors": 0
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "endpoint": "board",
+      "completedPairedRuns": 3,
+      "comparisonStatus": "valid",
+      "meanAverageLatencyMs": {
+        "cacheEnabled": 332.46,
+        "cacheBypassed": 640.07
+      },
+      "meanLatencyMs": {
+        "cacheEnabled": {
+          "average": 332.46,
+          "p50": 312.36,
+          "p95": 475.28,
+          "p99": 561.86
+        },
+        "cacheBypassed": {
+          "average": 640.07,
+          "p50": 603.24,
+          "p95": 864.97,
+          "p99": 964.21
+        }
+      },
+      "latencyReductionPercent": {
+        "average": 48.06,
+        "p50": 48.22,
+        "p95": 45.05,
+        "p99": 41.73
+      },
+      "latencyImprovementPercent": 48.06,
+      "throughput": {
+        "cacheEnabledRequestsPerSecond": 300.03,
+        "cacheBypassedRequestsPerSecond": 154.58,
+        "differenceRequestsPerSecond": 145.45,
+        "differencePercent": 94.09
+      }
+    },
+    {
+      "endpoint": "ask-docs",
+      "completedPairedRuns": 3,
+      "comparisonStatus": "valid",
+      "meanAverageLatencyMs": {
+        "cacheEnabled": 198.17,
+        "cacheBypassed": 127.28
+      },
+      "meanLatencyMs": {
+        "cacheEnabled": {
+          "average": 198.17,
+          "p50": 182.85,
+          "p95": 285.63,
+          "p99": 369.52
+        },
+        "cacheBypassed": {
+          "average": 127.28,
+          "p50": 107.33,
+          "p95": 212.81,
+          "p99": 274.7
+        }
+      },
+      "latencyReductionPercent": {
+        "average": -55.7,
+        "p50": -70.36,
+        "p95": -34.22,
+        "p99": -34.52
+      },
+      "latencyImprovementPercent": -55.7,
+      "throughput": {
+        "cacheEnabledRequestsPerSecond": 507.59,
+        "cacheBypassedRequestsPerSecond": 798.07,
+        "differenceRequestsPerSecond": -290.48,
+        "differencePercent": -36.4
+      }
+    }
+  ],
+  "finishedAt": "2026-12-22T10:58:43.258Z",
+  "cleanup": {
+    "backendStopped": true,
+    "redisKeysDeleted": true,
+    "mongooseDisconnected": true,
+    "ephemeralMongoStopped": true,
+    "isolatedDirectoryRemoved": true
+  }
+}

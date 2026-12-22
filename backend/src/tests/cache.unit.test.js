@@ -69,9 +69,9 @@ describe('Redis cache helpers', () => {
       expect(errorSpy).toHaveBeenCalledTimes(3);
       expect(getCacheMetrics()).toEqual({
         hits: 0,
-        misses: 1,
-        totalLookups: 1,
-        hitRatePercent: 0,
+        misses: 0,
+        totalLookups: 0,
+        hitRatePercent: null,
         redisErrors: 3,
       });
     } finally {

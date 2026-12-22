@@ -1,34 +1,52 @@
 # TeamForge Performance Report
 
-**Prepared:** 2026-12-21  
-**Evidence:** saved Socket.IO load-test output and a fresh backend Jest coverage run.
+**Prepared:** 2026-12-22
+**Evidence:** saved Socket.IO load-test output, backend Jest coverage, and the completed API cache benchmark.
 
 ## Executive summary
 
 The Socket.IO load test completed against a temporary backend using an ephemeral `MongoMemoryServer`. All **500 of 500** attempted clients connected at the largest tested level; presence updates and the assignment notification were delivered at every tested level. The 500-client presence update latency was **3,224.35 ms average** and **3,230.60 ms p95** in this local test setup.
 
-No Autocannon API benchmark result was available. Consequently, Redis-on/off API latency, API throughput/error rates, and runtime cache hit/miss/error counts are **unavailable**, not zero. The test run also confirmed the current Socket.IO server does not implement acknowledgements for the tested events.
+The API cache benchmark completed 12 runs against the dedicated Redis container at `127.0.0.1:6380`. The board endpoint averaged **332.46 ms** with Redis versus **640.07 ms** bypassed; docs Q&A averaged **198.17 ms** with Redis versus **127.28 ms** bypassed. The docs-Q&A mode used a deterministic answer fixture to exclude Gemini/embedding latency. Both endpoints exercised their Redis caches; neither was excluded for lack of caching support.
+
+The preflight exposed and fixed an ioredis API mismatch in the docs-answer cache: `setEx` is not available on the installed client, so writes now use the same `set(..., 'EX', ttl)` form as the board cache. The focused cache and route tests pass after the correction. The two selected endpoints—`GET /api/projects/:id/board` and `POST /api/chat/ask-docs`—both have Redis-cached implementations; neither is excluded for lack of caching support.
 
 ## API / Redis benchmark
 
-The configured API benchmark covers `GET /api/projects/:id/board` and `POST /api/chat/ask-docs`, with cache enabled and bypassed. No `cache-performance-results.json` measurement output was present, so comparisons cannot be calculated from actual runs.
+The configured benchmark covers `GET /api/projects/:id/board` and `POST /api/chat/ask-docs`, with cache enabled and bypassed. Each mode used 100 connections, a 30-second measurement, a 5-second warm-up, and three measured repeats. Latency values below are arithmetic means across the three runs; RPS is completed requests per second.
 
-| Endpoint | Cache mode | Average latency | p50 | p95 | p99 | Requests/sec | Error rate |
-|---|---|---:|---:|---:|---:|---:|---:|
-| `GET /api/projects/:id/board` | Redis enabled | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `GET /api/projects/:id/board` | Cache bypassed | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `POST /api/chat/ask-docs` | Redis enabled | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-| `POST /api/chat/ask-docs` | Cache bypassed | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |
-
-**Latency improvement:** unavailable for both endpoints because there are no paired measurements.
-
-| Redis metric | Result |
+| Verification item | Result |
 |---|---|
-| Runtime cache hit rate | Unavailable — no cache benchmark counters were recorded |
-| Runtime cache misses | Unavailable |
-| Runtime Redis errors | Unavailable |
+| Redis target | Dedicated container `127.0.0.1:6380`; PING returned PONG |
+| Application cache | Real ioredis client; benchmark child used the dedicated URL, not normal `REDIS_URL` |
+| MongoDB and fixtures | Unique ephemeral database; seeded user, membership, project, and tasks verified |
+| Cache behavior | Both endpoints: cold miss then warm hit; bypass made 0 lookups and returned equivalent payloads |
+| Response validation | All measured responses passed cache-marker and semantic-equivalence checks |
 
-The cache metric implementation is covered by tests, but test assertions are not production-like benchmark measurements and are not substituted here.
+| Endpoint | Mode | Average ms | p50 ms | p95 ms | p99 ms | Completed req/s | Total sent | Successful | Failed | Pending at cutoff | HTTP error rate |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `GET /api/projects/:id/board` | Redis enabled | 332.46 | 312.36 | 475.28 | 561.86 | 300.03 | 27,517 | 27,217 | 0 | 300 | 0% |
+| `GET /api/projects/:id/board` | Bypassed | 640.07 | 603.24 | 864.97 | 964.21 | 154.58 | 14,308 | 14,008 | 0 | 300 | 0% |
+| `POST /api/chat/ask-docs` | Redis enabled | 198.17 | 182.85 | 285.63 | 369.52 | 507.59 | 46,349 | 46,049 | 0 | 300 | 0% |
+| `POST /api/chat/ask-docs` | Bypassed | 127.28 | 107.33 | 212.81 | 274.70 | 798.07 | 72,521 | 72,221 | 0 | 300 | 0% |
+
+| Endpoint | Average latency reduction | p50 reduction | p95 reduction | p99 reduction | Completed throughput difference |
+|---|---:|---:|---:|---:|---:|
+| Board | 48.06% lower | 48.22% lower | 45.05% lower | 41.73% lower | +145.45 req/s (+94.09%) |
+| Docs Q&A | -55.70% (higher latency) | -70.36% | -34.22% | -34.52% | -290.48 req/s (-36.40%) |
+
+| Endpoint | Mode | Hits | Misses | Lookups | Hit rate | Redis errors |
+|---|---|---:|---:|---:|---:|---:|
+| Board | Redis enabled | 27,506 | 0 | 27,506 | 100% | 0 |
+| Board | Bypassed | 0 | 0 | 0 | N/A — no lookups | 0 |
+| Docs Q&A | Redis enabled | 46,504 | 0 | 46,504 | 100% | 0 |
+| Docs Q&A | Bypassed | 0 | 0 | 0 | N/A — no lookups | 0 |
+
+All 12 measured windows completed with no failed requests, non-2xx responses, Autocannon errors, timeouts, or resets. Autocannon counted requests still in flight at the 30-second cutoff in total sent; 100 per run are reported as pending, not failed. The JSON/CSV were corrected to keep pending requests separate from errors.
+
+Docs Q&A used a deterministic answer fixture and measures the Redis cache path without Gemini/embedding generation; it should not be interpreted as full production RAG latency.
+
+Raw API measurements: [JSON](./api-cache-benchmark-20261222T105130988Z.json) and [CSV](./api-cache-benchmark-20261222T105130988Z.csv). [API cache comparison report](./api-cache-benchmark-comparison-20261222T105130988Z.md).
 
 ## Socket.IO load test
 
@@ -52,16 +70,16 @@ The load harness sampled the temporary backend process using `pidusage`. At 500 
 
 ## Backend test coverage
 
-Fresh command: `npm test -- --runInBand --coverage`
+Fresh command: `npm test -- --runInBand --coverage` (2026-12-22)
 
 | Coverage dimension | Result |
 |---|---:|
-| Statements | 86.13% |
-| Branches | 82.46% |
-| Functions | 86.85% |
-| Lines | 86.71% |
-| Test suites | 26 passed |
-| Tests | 180 passed |
+| Statements | 86.19% |
+| Branches | 82.62% |
+| Functions | 86.93% |
+| Lines | 86.76% |
+| Test suites | 28 passed |
+| Tests | 188 passed |
 
 Jest coverage collection follows `backend/jest.config.js`: `src/**/*.js`, excluding `src/**/index.js` and `src/config/**`.
 
@@ -72,11 +90,11 @@ Jest coverage collection follows `backend/jest.config.js`: `src/**/*.js`, exclud
 | Load-tested TeamForge Socket.IO with up to **500 concurrent authenticated clients**, achieving **100% connection success** in the largest tested run. | 500/500 connected in the isolated local load-test output. |
 | Verified **100% presence event delivery** and assignment notification delivery across the tested 25–500 client levels. | Presence received by all connected clients; one actual assignment notification was received at each level. |
 | Measured **3.23 s p95 presence-update latency at 500 clients** in an ephemeral local test environment. | 3,230.60 ms p95; explicitly not a production benchmark. |
-| Backend Jest coverage: **86.13% statements** and **86.71% lines**. | Fresh run: 26 suites and 180 tests passed. |
+| Backend Jest coverage: **86.19% statements** and **86.76% lines**. | Fresh run: 28 suites and 188 tests passed. |
 
 ## Source outputs and limitations
 
 - Socket.IO raw measurements: `backend/benchmarks/socket-load-results.json`.
 - CSV of observed Socket.IO measurements: `backend/benchmarks/teamforge-performance-raw.csv`.
-- No API benchmark JSON was generated; API latency, throughput, error-rate, Redis hit-rate, miss, and error values remain unavailable.
+- No API benchmark JSON or CSV was generated; API latency, throughput, error-rate, Redis hit-rate, miss, and error values remain unavailable because the dedicated Redis prerequisite was missing.
 - This report does not extrapolate or estimate any missing metrics.

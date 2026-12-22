@@ -5,12 +5,21 @@ import { askGemini, streamGemini, chatWithTools } from "../utils/geminiClient.js
 import { chatRateLimit } from "../middlewares/chatRateLimit.js";
 import { retrieveAndAnswer } from "../utils/rag.js";
 import { cachedRetrieveAndAnswer } from "../utils/ragCache.js";
-import { isDevelopmentCacheBypass } from "../utils/cacheBypass.js";
+import {
+  isDevelopmentBenchmarkRequest,
+  isDevelopmentCacheBypass,
+} from "../utils/cacheBypass.js";
 import protect from "../middlewares/protect.js";
 
 const router = express.Router();
 
 const hasText = (value) => typeof value === "string" && value.trim().length > 0;
+const retrieveBenchmarkAnswer = async () => ({
+  answer: 'Deterministic TeamForge benchmark response.',
+  sources: ['benchmark-fixture'],
+  retrievedScores: [1],
+  skippedLLMCall: true,
+});
 
 
 router.post("/", protect, chatRateLimit, async (req, res) => {
@@ -78,9 +87,13 @@ router.post("/ask-docs", protect, chatRateLimit, async (req, res) => {
       return res.status(400).json({ error: "Question is required" });
     }
 
+    const benchmarkRetrieve = isDevelopmentBenchmarkRequest(req) &&
+      process.env.TEAMFORGE_BENCHMARK_DETERMINISTIC_QA === '1'
+      ? retrieveBenchmarkAnswer
+      : retrieveAndAnswer;
     const result = isDevelopmentCacheBypass(req)
-      ? { ...(await retrieveAndAnswer(question)), cached: false }
-      : await cachedRetrieveAndAnswer(question, retrieveAndAnswer);
+      ? { ...(await benchmarkRetrieve(question)), cached: false }
+      : await cachedRetrieveAndAnswer(question, benchmarkRetrieve);
     res.json(result);
   } catch (err) {
     console.error(err);

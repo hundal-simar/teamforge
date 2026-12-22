@@ -198,6 +198,41 @@ describe('AI chat API', () => {
     }
   });
 
+  it('uses deterministic documentation data for explicitly marked development benchmarks', async () => {
+    const { cookie } = await registerAndLogin();
+    const originalNodeEnv = process.env.NODE_ENV;
+    const originalBenchmarkMode = process.env.TEAMFORGE_BENCHMARK_DETERMINISTIC_QA;
+    process.env.NODE_ENV = 'development';
+    process.env.TEAMFORGE_BENCHMARK_DETERMINISTIC_QA = '1';
+    cachedRetrieveAndAnswer.mockImplementation(async (question, retrieve) => ({
+      ...(await retrieve(question)),
+      cached: false,
+    }));
+
+    try {
+      const res = await request(app)
+        .post('/api/chat/ask-docs')
+        .set('Cookie', cookie)
+        .set('x-teamforge-benchmark', '1')
+        .send({ question: 'Stable benchmark question' });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        answer: 'Deterministic TeamForge benchmark response.',
+        sources: ['benchmark-fixture'],
+        retrievedScores: [1],
+        skippedLLMCall: true,
+        cached: false,
+      });
+      expect(retrieveAndAnswer).not.toHaveBeenCalled();
+    } finally {
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+      if (originalBenchmarkMode === undefined) delete process.env.TEAMFORGE_BENCHMARK_DETERMINISTIC_QA;
+      else process.env.TEAMFORGE_BENCHMARK_DETERMINISTIC_QA = originalBenchmarkMode;
+    }
+  });
+
   it('persists tool-assisted conversation messages and returns tools used', async () => {
     const { cookie } = await registerAndLogin();
     chatWithTools.mockResolvedValue({

@@ -22,7 +22,7 @@ export const getCacheMetrics = () => {
     misses,
     totalLookups,
     hitRatePercent: totalLookups === 0
-      ? 0
+      ? null
       : Number(((hits / totalLookups) * 100).toFixed(2)),
     redisErrors,
   };
